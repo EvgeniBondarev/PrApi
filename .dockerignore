@@ -1,0 +1,9 @@
+.git
+.gitignore
+.idea
+**/.DS_Store
+**/bin
+**/obj
+**/.cursor
+PrApi/appsettings.Local.json
+PrApi/appsettings.Development.local.json

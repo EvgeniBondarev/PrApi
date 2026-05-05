@@ -48,6 +48,42 @@ dotnet build
 dotnet run --project PrApi/PrApi.csproj --urls http://127.0.0.1:5088
 ```
 
+## Docker (из коробки с боевыми БД)
+
+Контейнер можно запускать без дополнительной настройки строк подключения.
+В `Dockerfile` уже прописаны `ConnectionStrings__Mnk` и `ConnectionStrings__St2`.
+
+### Сборка Linux-образа
+
+```bash
+docker buildx build --platform linux/amd64 -t bondarevevgeni/prapi:latest --load .
+```
+
+### Запуск контейнера
+
+```bash
+docker run -d --name prapi -p 5088:8080 bondarevevgeni/prapi:latest
+```
+
+Образ уже опубликован в Docker Hub:
+
+- `bondarevevgeni/prapi:latest`
+
+### Проверка
+
+```bash
+curl "http://127.0.0.1:5088/swagger/index.html"
+curl "http://127.0.0.1:5088/api/mnk/products/search?article=02257&take=3"
+curl "http://127.0.0.1:5088/api/ozon/products/search?article=1640020&take=3"
+```
+
+### Остановка и удаление
+
+```bash
+docker stop prapi
+docker rm prapi
+```
+
 ## Эндпоинты
 
 ## Ozon (ST2)
