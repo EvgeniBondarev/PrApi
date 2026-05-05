@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi.Models;
 using PrApi.Data;
 using PrApi.Features.Lookups;
+using PrApi.Features.Ozon;
 using PrApi.Features.Products;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -16,7 +17,7 @@ builder.Services.AddSwaggerGen(options =>
     {
         Title = "PrApi API для MNK",
         Version = "v1",
-        Description = "REST API для поиска товаров MNK и доступа к справочникам (бренды, категории, атрибуты, OEM-коды)."
+        Description = "REST API для работы с базами MNK и ST2: поиск товаров, справочники и Ozon-ветка."
     });
     options.EnableAnnotations();
 });
@@ -25,12 +26,23 @@ builder.Services.AddMemoryCache();
 
 var connectionString = builder.Configuration.GetConnectionString("Mnk")
     ?? throw new InvalidOperationException("Connection string 'Mnk' is not configured.");
+var st2ConnectionString = builder.Configuration.GetConnectionString("St2")
+    ?? throw new InvalidOperationException("Connection string 'St2' is not configured.");
 
 builder.Services.AddDbContext<MnkDbContext>(options =>
 {
     options.UseMySql(
         connectionString,
         ServerVersion.AutoDetect(connectionString),
+        mysqlOptions => mysqlOptions.EnableRetryOnFailure(3));
+    options.UseQueryTrackingBehavior(QueryTrackingBehavior.NoTracking);
+});
+
+builder.Services.AddDbContext<St2DbContext>(options =>
+{
+    options.UseMySql(
+        st2ConnectionString,
+        ServerVersion.AutoDetect(st2ConnectionString),
         mysqlOptions => mysqlOptions.EnableRetryOnFailure(3));
     options.UseQueryTrackingBehavior(QueryTrackingBehavior.NoTracking);
 });
@@ -77,8 +89,11 @@ app.UseExceptionHandler(errorApp =>
 
 var mnk = app.MapGroup("/api/mnk")
     .WithTags("MNK");
+var ozon = app.MapGroup("/api/ozon")
+    .WithTags("Ozon ST2");
 
 mnk.MapMnkProductEndpoints();
 mnk.MapMnkLookupEndpoints();
+ozon.MapOzonEndpoints();
 
 app.Run();
