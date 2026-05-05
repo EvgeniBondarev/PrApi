@@ -5,6 +5,9 @@ using PrApi.Features.Lookups;
 using PrApi.Features.Products;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Configuration
+    .AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: true)
+    .AddJsonFile("appsettings.Development.local.json", optional: true, reloadOnChange: true);
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
